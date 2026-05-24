@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Villas de Tamaragua — Tesorería 05/02/2026</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root {
+  --gold:         #8B7355;
+  --gold-light:   #C4A882;
+  --gold-bg:      #F5F0E8;
+  --dark:         #1A1410;
+  --dark-mid:     #2C2318;
+  --dark-light:   #3D3020;
+  --alert:        #C0392B;
+  --alert-light:  #FDECEA;
+  --amber:        #B8650A;
+  --amber-light:  #FDF3E3;
+  --green:        #2E8B6E;
+  --green-light:  #E3F4EF;
+  --navbar:       #1A1410;
+  --bg:           #F7F4EF;
+  --card:         #FFFFFF;
+  --border:       rgba(139,115,85,0.2);
+  --text:         #1A1410;
+  --muted:        #8A7A6A;
+  --bar-bg:       #EDE8DF;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+/* NAV */
+.nav {
+  position: sticky; top: 0; z-index: 100;
+  background: var(--navbar);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 28px; height: 60px;
+  border-bottom: 1px solid rgba(139,115,85,0.3);
+}
+.nav-brand { display: flex; align-items: center; gap: 16px; }
+.nav-title { font-size: 14px; font-weight: 400; color: var(--gold-light); letter-spacing: 0.05em; }
+.nav-sub { font-size: 11px; color: rgba(196,168,130,0.5); margin-top: 2px; letter-spacing: 0.03em; }
+.nav-tabs { display: flex; gap: 2px; }
+.tab-btn {
+  background: none; border: none; cursor: pointer;
+  color: rgba(196,168,130,0.45);
+  font-family: 'DM Sans', sans-serif; font-size: 11px; font-weight: 500;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  padding: 0 22px; height: 60px;
+  border-bottom: 2px solid transparent;
+  transition: color 0.2s, border-color 0.2s;
+}
+.tab-btn:hover { color: var(--gold-light); }
+.tab-btn.active { color: var(--gold-light); border-bottom-color: var(--gold); }
+.nav-date { font-family: 'DM Mono', monospace; font-size: 11px; color: rgba(196,168,130,0.35); }
+
+.dash { max-width: 1120px; margin: 0 auto; padding: 28px 24px 48px; }
+
+/* HERO */
+.hero {
+  background: linear-gradient(135deg, #1A1410 0%, #2C2318 55%, #3D3020 100%);
+  border-radius: 14px; padding: 36px 40px; margin-bottom: 20px;
+  display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 24px;
+  position: relative; overflow: hidden;
+  border: 1px solid rgba(139,115,85,0.25);
+}
+.hero::before {
+  content: ''; position: absolute; top: -60px; right: -40px;
+  width: 220px; height: 220px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(139,115,85,0.12) 0%, transparent 70%);
+}
+.hero-eyebrow { font-size: 10px; font-weight: 400; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(196,168,130,0.55); margin-bottom: 12px; }
+.hero-title { font-family: 'DM Serif Display', serif; font-size: 34px; font-weight: 400; color: #fff; line-height: 1.2; }
+.hero-title em { font-style: italic; color: var(--gold-light); }
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: rgba(139,115,85,0.15); border: 1px solid rgba(139,115,85,0.35);
+  color: var(--gold-light); font-size: 11px; font-weight: 400; letter-spacing: 0.05em;
+  padding: 4px 12px; border-radius: 2px; margin-top: 16px;
+}
+.hero-badge::before { content: ''; width: 5px; height: 5px; background: var(--gold); }
+.hero-stat { text-align: right; position: relative; z-index: 1; }
+.hero-stat-label { font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: rgba(196,168,130,0.45); margin-bottom: 10px; }
+.hero-stat-value { font-family: 'DM Serif Display', serif; font-size: 42px; font-weight: 400; color: #fff; line-height: 1; }
+.hero-stat-sub { font-size: 11px; color: rgba(196,168,130,0.4); margin-top: 8px; }
+
+/* ALERT BANNER */
+.alert-banner {
+  background: var(--alert-light); border: 1px solid rgba(192,57,43,0.2);
+  border-radius: 10px; padding: 16px 22px; margin-bottom: 20px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.alert-left { display: flex; align-items: center; gap: 14px; }
+.alert-icon { width: 34px; height: 34px; background: rgba(192,57,43,0.1); border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+.alert-label { font-size: 10px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--alert); margin-bottom: 4px; }
+.alert-value { font-family: 'DM Serif Display', serif; font-size: 24px; color: var(--alert); line-height: 1; }
+.alert-right { text-align: right; font-size: 12px; color: var(--alert); line-height: 1.8; opacity: 0.85; }
+
+/* KPI GRID */
+.kpi-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; margin-bottom: 20px; }
+.kpi-card { background: var(--card); border: 0.5px solid var(--border); border-radius: 10px; padding: 18px 20px; position: relative; overflow: hidden; }
+.kpi-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; border-radius: 10px 10px 0 0; }
+.kpi-card.gold::before   { background: var(--gold); }
+.kpi-card.green::before  { background: var(--green); }
+.kpi-card.amber::before  { background: var(--amber); }
+.kpi-card.neutral::before { background: #9E9AA8; }
+.kpi-card.alert::before  { background: var(--alert); }
+.kpi-label { font-size: 10px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+.kpi-value { font-family: 'DM Serif Display', serif; font-size: 24px; line-height: 1; color: #111111; }
+.kpi-sub { font-size: 11px; color: var(--muted); margin-top: 8px; }
+
+/* TABS */
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+
+/* PANEL */
+.panel { background: var(--card); border: 0.5px solid var(--border); border-radius: 10px; padding: 22px 24px; }
+.panel-title { font-size: 10px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 18px; }
+
+/* STAT ROW */
+.stat-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 0.5px solid rgba(139,115,85,0.1); font-size: 14px; }
+.stat-row:last-child { border-bottom: none; }
+.stat-label { color: #6A5A4A; font-size: 13px; }
+.stat-value { font-family: 'DM Mono', monospace; font-weight: 500; font-size: 15px; color: #111111; }
+.stat-value.gold  { color: #111111; }
+.stat-value.green { color: #111111; }
+.stat-value.alert { color: #111111; }
+.stat-value.amber { color: #111111; }
+.stat-value.muted { color: var(--muted); }
+
+hr.divider { border: none; border-top: 0.5px solid rgba(139,115,85,0.12); margin: 14px 0; }
+
+/* BIG METRIC */
+.big-metric { font-family: 'DM Serif Display', serif; font-size: 36px; color: #111111; line-height: 1; margin-bottom: 6px; }
+.big-sub { font-size: 13px; color: var(--muted); }
+
+/* PROGRESS */
+.prog-wrap { margin-top: 14px; }
+.prog-label { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+.prog-track { height: 5px; background: var(--bar-bg); border-radius: 3px; overflow: hidden; }
+.prog-fill { height: 100%; border-radius: 3px; background: var(--gold); }
+.prog-fill.green { background: var(--green); }
+.prog-fill.alert { background: var(--alert); }
+.prog-fill.amber { background: var(--amber); }
+
+/* SOLD BADGE */
+.sold-badge { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--green); font-weight: 500; margin-top: 14px; padding-top: 14px; border-top: 0.5px solid rgba(139,115,85,0.1); }
+.sold-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+
+/* DONUT */
+.donut-panel { display: flex; align-items: center; gap: 24px; }
+.donut-wrap { position: relative; width: 150px; height: 150px; flex-shrink: 0; }
+.legend { display: flex; flex-direction: column; gap: 10px; }
+.legend-row { display: flex; align-items: center; gap: 9px; font-size: 13px; color: #6A5A4A; }
+.legend-dot { width: 9px; height: 9px; border-radius: 2px; flex-shrink: 0; }
+.legend-val { font-family: 'DM Mono', monospace; font-size: 13px; color: #111; font-weight: 500; margin-left: auto; }
+
+/* HIGHLIGHT */
+.highlight-box { border-radius: 8px; padding: 14px 18px; margin-top: 14px; }
+.highlight-box.alert { background: var(--alert-light); border: 1px solid rgba(192,57,43,0.2); }
+.highlight-box.gold  { background: var(--gold-bg); border: 1px solid rgba(139,115,85,0.2); }
+.highlight-label { font-size: 10px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 5px; }
+.highlight-label.alert { color: var(--alert); }
+.highlight-label.gold  { color: var(--gold); }
+.highlight-val { font-family: 'DM Serif Display', serif; font-size: 28px; color: #111111; }
+
+/* INFO BUBBLE */
+.info-bubble { background: var(--gold-bg); border: 1px solid rgba(139,115,85,0.18); border-radius: 8px; padding: 14px 18px; font-size: 13px; color: #5A4A3A; line-height: 1.65; }
+.info-bubble strong { color: var(--dark); font-weight: 600; }
+
+/* FOOTER */
+.footer { margin-top: 36px; text-align: center; font-size: 11px; color: var(--muted); line-height: 1.8; border-top: 0.5px solid var(--border); padding-top: 20px; letter-spacing: 0.02em; }
+.footer strong { color: var(--dark); font-weight: 500; }
+
+/* MOBILE */
+@media (max-width: 768px) {
+  .nav { padding: 0 14px; height: auto; flex-wrap: wrap; }
+  .nav-brand { padding: 10px 0; flex: 1; }
+  .nav-title { font-size: 12px; }
+  .nav-tabs { width: 100%; border-top: 1px solid rgba(139,115,85,0.2); }
+  .tab-btn { flex: 1; font-size: 10px; height: 42px; }
+  .nav-date { display: none; }
+  .hero { grid-template-columns: 1fr; padding: 24px 20px; }
+  .hero-stat { text-align: left; }
+  .hero-title { font-size: 26px; }
+  .hero-stat-value { font-size: 32px; }
+  .alert-banner { flex-direction: column; gap: 10px; padding: 14px 16px; }
+  .alert-right { text-align: left; font-size: 11px; }
+  .kpi-grid { grid-template-columns: repeat(2,1fr); gap: 8px; }
+  .kpi-value { font-size: 20px; }
+  .grid-2 { grid-template-columns: 1fr; gap: 12px; }
+  .panel { padding: 16px; }
+  .big-metric { font-size: 30px; }
+  .donut-panel { flex-direction: column; }
+  .donut-wrap { align-self: center; }
+  .dash { padding: 14px 12px 36px; }
+}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-brand">
+    <img src="data:image/png;base64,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" alt="Villas de Tamaragua" style="height:44px;width:auto;object-fit:contain;filter:brightness(10);opacity:0.85;">
+    <div>
+      <div class="nav-title">Villas de Tamaragua — Tesorería</div>
+      <div class="nav-sub">Informe financiero · 05/02/2026</div>
+    </div>
+  </div>
+  <div class="nav-tabs">
+    <button class="tab-btn active" onclick="switchTab('resumen',this)">Resumen</button>
+    <button class="tab-btn" onclick="switchTab('tesoreria',this)">Tesorería</button>
+    <button class="tab-btn" onclick="switchTab('pagos',this)">Pagos</button>
+  </div>
+  <div class="nav-date">05 · 02 · 2026</div>
+</nav>
+
+<div class="dash">
+
+  <div class="hero">
+    <div>
+      <div class="hero-eyebrow">Cooperativa de Viviendas Villas de Tamaragua · 05/02/2026</div>
+      <div class="hero-title">Situación financiera<br>de la <em>promoción</em></div>
+      <div class="hero-badge">Disponibilidad total €19.529.282,81</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-label">Total disponible</div>
+      <div class="hero-stat-value">€19,37M</div>
+      <div class="hero-stat-sub">Sin unidades pdte. adjudicación</div>
+    </div>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi-card gold">
+      <div class="kpi-label">Disponibilidad total</div>
+      <div class="kpi-value">€19.529.282,81</div>
+      <div class="kpi-sub">Incl. unidades pdte. adjudicación</div>
+    </div>
+    <div class="kpi-card green">
+      <div class="kpi-label">Préstamo disponible</div>
+      <div class="kpi-value">€17.800.000,00</div>
+      <div class="kpi-sub">3,3% dispuesto · CAIXA</div>
+    </div>
+    <div class="kpi-card neutral">
+      <div class="kpi-label">Saldo en caja</div>
+      <div class="kpi-value">€489.679,80</div>
+      <div class="kpi-sub">CAIXA proyecto + especial</div>
+    </div>
+    <div class="kpi-card amber">
+      <div class="kpi-label">Anticipos pendientes socios</div>
+      <div class="kpi-value">€1.080.728,01</div>
+      <div class="kpi-sub">Neto pdte. de ingreso</div>
+    </div>
+  </div>
+
+  <!-- TAB RESUMEN -->
+  <div id="tab-resumen" class="tab-content active">
+
+    <div class="grid-2">
+
+      <div class="panel">
+        <div class="panel-title">Situación del préstamo · CAIXA</div>
+        <div class="big-metric" style="color:var(--green);">€17.800.000,00</div>
+        <div class="big-sub">Disponible · 3,3% dispuesto</div>
+        <hr class="divider">
+        <div class="stat-row"><span class="stat-label">Firmado</span><span class="stat-value">€18.400.000,00</span></div>
+        <div class="stat-row"><span class="stat-label">Dispuesto</span><span class="stat-value amber">−€600.000,00</span></div>
+        <div class="stat-row"><span class="stat-label"><strong>Disponible</strong></span><span class="stat-value green">€17.800.000,00</span></div>
+        <div class="prog-wrap">
+          <div class="prog-label"><span>Préstamo dispuesto sobre firmado</span><span>3,3%</span></div>
+          <div class="prog-track"><div class="prog-fill" style="width:3.3%"></div></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">Unidades pendientes de adjudicación</div>
+        <div class="stat-row"><span class="stat-label">Viviendas</span><span class="stat-value amber">€635.500,00</span></div>
+        <div class="stat-row"><span class="stat-label">Hipotecas</span><span class="stat-value alert">−€476.625,00</span></div>
+        <div class="stat-row"><span class="stat-label"><strong>Total pdte. adjudicación</strong></span><span class="stat-value">€158.875,00</span></div>
+
+      </div>
+
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">Composición de la disponibilidad total</div>
+      <div class="donut-panel">
+        <div class="donut-wrap" style="width:170px;height:170px;">
+          <canvas id="disponDonut"></canvas>
+        </div>
+        <div class="legend" style="flex:1;">
+          <div class="legend-row"><span class="legend-dot" style="background:var(--green);"></span><span>Préstamo disponible</span><span class="legend-val">91,1% · €17.800.000</span></div>
+          <div class="legend-row"><span class="legend-dot" style="background:#9E9AA8;"></span><span>Saldo en caja CAIXA</span><span class="legend-val">2,5% · €489.680</span></div>
+          <div class="legend-row"><span class="legend-dot" style="background:var(--amber);"></span><span>Anticipos pdte. socios</span><span class="legend-val">5,5% · €1.080.728</span></div>
+          <div class="legend-row"><span class="legend-dot" style="background:var(--gold);"></span><span>Unidades pdte. adjudicación</span><span class="legend-val">0,8% · €158.875</span></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- TAB TESORERÍA -->
+  <div id="tab-tesoreria" class="tab-content">
+
+    <div class="grid-2">
+
+      <div class="panel">
+        <div class="panel-title">Saldo en Caja CAIXA</div>
+        <div class="big-metric">€489.679,80</div>
+        <div class="big-sub">Total en cuentas bancarias</div>
+        <hr class="divider">
+        <div class="stat-row"><span class="stat-label">Cuenta proyecto</span><span class="stat-value">€233.993,86</span></div>
+        <div class="stat-row"><span class="stat-label">Cuenta especial</span><span class="stat-value">€255.685,94</span></div>
+        <div class="stat-row"><span class="stat-label"><strong>Total en caja</strong></span><span class="stat-value">€489.679,80</span></div>
+        <div class="prog-wrap">
+          <div class="prog-label"><span>Cuenta especial sobre total</span><span>52,2%</span></div>
+          <div class="prog-track"><div class="prog-fill" style="width:52.2%"></div></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">Anticipos pendientes socios cooperativa</div>
+        <div class="big-metric" style="color:var(--amber);">€1.080.728,01</div>
+        <div class="big-sub">Neto pendiente de ingreso</div>
+        <hr class="divider">
+        <div class="stat-row"><span class="stat-label">Anticipos pdte. de ingreso</span><span class="stat-value">€1.216.725,00</span></div>
+        <div class="stat-row"><span class="stat-label">Reembolso pendiente a socios</span><span class="stat-value alert">−€135.996,99</span></div>
+        <div class="stat-row"><span class="stat-label"><strong>Total neto</strong></span><span class="stat-value">€1.080.728,01</span></div>
+      </div>
+
+    </div>
+
+    <!-- Resumen disponibilidad -->
+    <div class="panel" style="margin-top:16px;">
+      <div class="panel-title">Resumen de disponibilidad total</div>
+      <div class="stat-row"><span class="stat-label">Préstamo disponible</span><span class="stat-value">€17.800.000,00</span></div>
+      <div class="stat-row"><span class="stat-label">Saldo en caja CAIXA</span><span class="stat-value">€489.679,80</span></div>
+      <div class="stat-row"><span class="stat-label">Anticipos pendientes socios</span><span class="stat-value">€1.080.728,01</span></div>
+      <div class="stat-row"><span class="stat-label">Unidades pdte. adjudicación</span><span class="stat-value">€158.875,00</span></div>
+      <hr class="divider">
+      <div class="stat-row"><span class="stat-label">Total disponible</span><span class="stat-value">€19.370.407,81</span></div>
+      <div class="stat-row"><span class="stat-label"><strong>Disponibilidad total</strong></span><span class="stat-value" style="font-size:18px;">€19.529.282,81</span></div>
+    </div>
+
+  </div>
+
+  <!-- TAB PAGOS -->
+  <div id="tab-pagos" class="tab-content">
+
+    <div class="grid-2">
+
+      <div class="panel">
+        <div class="panel-title">Pagos pendientes</div>
+        <div class="big-metric" style="color:var(--alert);">€19.661.898,95</div>
+        <div class="big-sub">Monitoring Enero (referencia)</div>
+        <hr class="divider">
+        <div class="stat-row"><span class="stat-label">Monitoring Enero</span><span class="stat-value">€19.661.898,95</span></div>
+        <div class="stat-row"><span class="stat-label">Disponibilidad total</span><span class="stat-value">€19.529.282,81</span></div>
+        <div class="stat-row"><span class="stat-label"><strong>Diferencia</strong></span><span class="stat-value alert">−€132.616,14</span></div>
+        <div class="prog-wrap">
+          <div class="prog-label"><span>Disponibilidad sobre monitoring</span><span>99,3%</span></div>
+          <div class="prog-track"><div class="prog-fill green" style="width:99.3%"></div></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">Análisis de la diferencia</div>
+        <div class="big-metric" style="color:var(--alert);">−€132.616,14</div>
+        <div class="big-sub">Diferencia vs Monitoring Enero</div>
+        <hr class="divider">
+        <div class="info-bubble">
+          La diferencia de <strong>−€132.616,14</strong> representa una desviación mínima del 0,7% sobre el total previsto.
+        </div>
+        <div class="highlight-box alert" style="margin-top:14px;">
+          <div class="highlight-label alert">Diferencia vs Monitoring</div>
+          <div class="highlight-val">−€132.616,14</div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">Comparativa disponibilidad vs monitoring · Enero 2026</div>
+      <div style="position:relative;height:130px;">
+        <canvas id="pagosBar"></canvas>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="footer">
+    <strong>Villas de Tamaragua S.Coop.Can</strong> · Gestionada por <strong>Covicanarias del Grupo Senior Sur Consulting S.L.</strong><br>
+    Tesorería cooperativa al 05/02/2026 · Las Palmas de Gran Canaria, febrero de 2026
+  </div>
+
+</div>
+
+<script>
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  btn.classList.add('active');
+}
+
+const tooltipES = { callbacks: { label: ctx => ' €' + ctx.parsed.toLocaleString('es-ES') } };
+const tooltipESY = { callbacks: { label: ctx => ' €' + ctx.parsed.y.toLocaleString('es-ES') } };
+
+new Chart(document.getElementById('disponDonut'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Préstamo disponible', 'Saldo caja', 'Anticipos socios', 'Unidades adj.'],
+    datasets: [{ data: [17800000, 489679.80, 1080728.01, 158875], backgroundColor: ['#2E8B6E','#9E9AA8','#B8650A','#8B7355'], borderWidth: 0, hoverOffset: 4 }]
+  },
+  options: { responsive: true, maintainAspectRatio: false, cutout: '68%', plugins: { legend: { display: false }, tooltip: tooltipES } }
+});
+
+new Chart(document.getElementById('pagosBar'), {
+  type: 'bar',
+  data: {
+    labels: ['Disponibilidad total', 'Monitoring Enero', 'Diferencia'],
+    datasets: [{ data: [19529282.81, 19661898.95, 132616.14], backgroundColor: ['#8B7355','#C4A882','#C0392B'], borderRadius: 4, barThickness: 42 }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false }, tooltip: tooltipESY },
+    scales: {
+      x: { ticks: { color: '#6A5A4A', font: { size: 11 } }, grid: { display: false } },
+      y: { ticks: { color: '#8A7A6A', font: { size: 10 }, callback: v => '€' + (v/1000000).toFixed(1) + 'M' }, grid: { color: 'rgba(139,115,85,0.08)' } }
+    }
+  }
+});
+</script>
+</body>
+</html>
